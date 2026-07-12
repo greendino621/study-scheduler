@@ -227,6 +227,10 @@ function getHolidayName(dateKey) {
   return yearlyHolidayMap[year]?.[dateKey] || fixedHolidays[monthDay] || "";
 }
 
+function isHolidayDate(date, holidayName) {
+  return date.getDay() === 0 || Boolean(holidayName);
+}
+
 function getStartOfThisWeek() {
   const today = new Date();
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -391,8 +395,9 @@ function renderCalendar() {
   getTwoWeekDates().forEach((date) => {
     const dateKey = toDateKey(date);
     const holidayName = getHolidayName(dateKey);
+    const isHoliday = isHolidayDate(date, holidayName);
     const dayCard = document.createElement("article");
-    dayCard.className = `day-card${dateKey === todayKey ? " today" : ""}${holidayName ? " holiday" : ""}`;
+    dayCard.className = `day-card${dateKey === todayKey ? " today" : ""}${isHoliday ? " holiday" : ""}`;
     dayCard.dataset.date = dateKey;
 
     dayCard.addEventListener("dragover", (event) => {
@@ -478,8 +483,7 @@ function createScheduleCard(schedule, dateKey) {
 
   const meta = document.createElement("div");
   meta.className = "schedule-meta";
-  const repeatText = schedule.repeatWeekly ? words.weeklyRepeat : "";
-  meta.textContent = repeatText.trim();
+  meta.textContent = "";
 
   textBox.append(title, meta);
   main.append(checkbox, textBox);
@@ -713,7 +717,7 @@ render();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const serviceWorkerUrl = new URL("service-worker.js", window.location.href);
-    serviceWorkerUrl.searchParams.set("v", "20260712-3");
+    serviceWorkerUrl.searchParams.set("v", "20260712-8");
     let refreshing = false;
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {

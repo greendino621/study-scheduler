@@ -169,6 +169,8 @@ h2 {
 .calendar-panel {
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 140px);
+  min-height: 0;
 }
 
 .panel-resizer {
@@ -244,7 +246,7 @@ h2 {
 .study-list {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 5px;
   max-height: calc(100vh - 260px);
   overflow-y: auto;
   padding: 0;
@@ -254,20 +256,20 @@ h2 {
 
 .study-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 4px;
   align-items: center;
 }
 
 .study-chip {
   min-width: 0;
-  min-height: 34px;
-  padding: 7px 8px;
+  min-height: 24px;
+  padding: 3px 6px;
   border: 2px solid #f1c66e;
   border-radius: 8px;
   background: #fff4cc;
   color: #4a3512;
-  font-size: 1.08rem;
+  font-size: 0.95rem;
   font-weight: 900;
   cursor: grab;
   touch-action: none;
@@ -279,21 +281,25 @@ h2 {
 }
 
 .small-delete-button {
-  width: 52px;
-  min-width: 52px;
-  min-height: 34px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 24px;
   padding: 0;
   background: var(--red);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
 }
 
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .day-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 190px;
   border: 2px solid var(--line);
@@ -377,16 +383,17 @@ h2 {
 .schedule-list {
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 3px;
   min-height: 118px;
-  padding: 6px;
+  overflow-y: auto;
+  padding: 4px;
 }
 
 .schedule-card {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-  padding: 5px 6px;
+  padding: 3px 5px;
   border: 2px solid #d7e9df;
   border-radius: 8px;
   background: #ffd6e0;
@@ -400,28 +407,29 @@ h2 {
 
 .schedule-main {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 5px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px;
   align-items: start;
 }
 
 .done-check {
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
-  margin-top: 1px;
+  width: 15px;
+  height: 15px;
+  min-height: 15px;
+  margin-top: 0;
   accent-color: var(--green);
 }
 
 .schedule-title {
   overflow-wrap: anywhere;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.05;
 }
 
 .schedule-meta {
-  margin-top: 2px;
+  display: none;
+  margin-top: 0;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 700;
@@ -650,6 +658,10 @@ h2 {
     max-height: calc(100vh - 126px);
   }
 
+  .calendar-panel {
+    max-height: calc(100vh - 126px);
+  }
+
   .section-title-row {
     margin-bottom: 10px;
   }
@@ -664,7 +676,7 @@ h2 {
 
   .study-list {
     flex: 1;
-    gap: 8px;
+    gap: 5px;
     max-height: none;
     min-height: 0;
     margin-top: 12px;
@@ -678,8 +690,6 @@ h2 {
   }
 
   .day-card {
-    display: flex;
-    flex-direction: column;
     min-height: 0;
   }
 
@@ -691,8 +701,7 @@ h2 {
   .schedule-list {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    padding: 5px;
+    padding: 4px;
   }
 }
 
@@ -716,6 +725,7 @@ h2 {
 
   .calendar-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 70vh;
   }
 
   .day-card {
