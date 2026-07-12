@@ -1,4 +1,5 @@
 const STORAGE_KEY = "elementary-study-scheduler-v1";
+const PANEL_WIDTH_KEY = "elementary-study-panel-width-v1";
 const textDecoder = document.createElement("textarea");
 
 function ko(value) {
@@ -95,6 +96,8 @@ const progressFill = document.getElementById("progressFill");
 const studyForm = document.getElementById("studyForm");
 const studyName = document.getElementById("studyName");
 const studyList = document.getElementById("studyList");
+const appLayout = document.querySelector(".app-layout");
+const panelResizer = document.getElementById("panelResizer");
 const calendarGrid = document.getElementById("calendarGrid");
 const addScheduleButton = document.getElementById("addScheduleButton");
 const scheduleModal = document.getElementById("scheduleModal");
@@ -112,6 +115,7 @@ const actionDeleteButton = document.getElementById("actionDeleteButton");
 const actionCloseButton = document.getElementById("actionCloseButton");
 let touchDrag = null;
 let selectedActionSchedule = null;
+let resizeStart = null;
 
 function loadState() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -138,6 +142,59 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function clampStudyPanelWidth(width) {
+  const maxWidth = Math.min(430, Math.round(window.innerWidth * 0.32));
+  return Math.max(180, Math.min(width, maxWidth));
+}
+
+function applyStudyPanelWidth(width) {
+  const clampedWidth = clampStudyPanelWidth(width);
+  document.documentElement.style.setProperty("--study-panel-width", `${clampedWidth}px`);
+  return clampedWidth;
+}
+
+function loadStudyPanelWidth() {
+  const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+  applyStudyPanelWidth(Number.isFinite(savedWidth) && savedWidth > 0 ? savedWidth : 240);
+}
+
+function startPanelResize(event) {
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    return;
+  }
+
+  event.preventDefault();
+  resizeStart = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startWidth: document.querySelector(".study-panel").getBoundingClientRect().width
+  };
+  appLayout.classList.add("resizing");
+  panelResizer.setPointerCapture(event.pointerId);
+}
+
+function movePanelResize(event) {
+  if (!resizeStart || event.pointerId !== resizeStart.pointerId) {
+    return;
+  }
+
+  const nextWidth = resizeStart.startWidth + event.clientX - resizeStart.startX;
+  applyStudyPanelWidth(nextWidth);
+}
+
+function finishPanelResize(event) {
+  if (!resizeStart || event.pointerId !== resizeStart.pointerId) {
+    return;
+  }
+
+  const finalWidth = applyStudyPanelWidth(
+    resizeStart.startWidth + event.clientX - resizeStart.startX
+  );
+  localStorage.setItem(PANEL_WIDTH_KEY, String(finalWidth));
+  appLayout.classList.remove("resizing");
+  resizeStart = null;
 }
 
 function makeId(prefix) {
@@ -637,4 +694,27 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+panelResizer.addEventListener("pointerdown", startPanelResize);
+panelResizer.addEventListener("pointermove", movePanelResize);
+panelResizer.addEventListener("pointerup", finishPanelResize);
+panelResizer.addEventListener("pointercancel", finishPanelResize);
+
+window.addEventListener("resize", () => {
+  const currentWidth = Number(
+    getComputedStyle(document.documentElement).getPropertyValue("--study-panel-width").replace("px", "")
+  );
+  const clampedWidth = applyStudyPanelWidth(currentWidth || 240);
+  localStorage.setItem(PANEL_WIDTH_KEY, String(clampedWidth));
+});
+
+loadStudyPanelWidth();
 render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    const serviceWorkerUrl = new URL("service-worker.js", window.location.href);
+    navigator.serviceWorker.register(serviceWorkerUrl.href).catch((error) => {
+      console.warn("Service worker registration failed.", error);
+    });
+  });
+}
