@@ -1,13 +1,15 @@
-const CACHE_VERSION = "20260712-8";
+const CACHE_VERSION = "20260712-9";
 const CACHE_NAME = `study-scheduler-cache-${CACHE_VERSION}`;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=20260712-8",
-  "./app.js?v=20260712-8",
-  "./manifest.json?v=20260712-8",
-  "./icons/icon-192.png?v=20260712-8",
-  "./icons/icon-512.png?v=20260712-8"
+  "./style.css?v=20260712-9",
+  "./app.js?v=20260712-9",
+  "./manifest.json?v=20260712-9",
+  "./icons/icon-192.png",
+  "./icons/icon-192.png?v=20260712-9",
+  "./icons/icon-512.png",
+  "./icons/icon-512.png?v=20260712-9"
 ];
 
 self.addEventListener("install", (event) => {

@@ -717,7 +717,7 @@ render();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const serviceWorkerUrl = new URL("service-worker.js", window.location.href);
-    serviceWorkerUrl.searchParams.set("v", "20260712-8");
+    serviceWorkerUrl.searchParams.set("v", "20260712-9");
     let refreshing = false;
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
