@@ -713,8 +713,41 @@ render();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const serviceWorkerUrl = new URL("service-worker.js", window.location.href);
-    navigator.serviceWorker.register(serviceWorkerUrl.href).catch((error) => {
-      console.warn("Service worker registration failed.", error);
+    serviceWorkerUrl.searchParams.set("v", "20260712-3");
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) {
+        return;
+      }
+
+      refreshing = true;
+      window.location.reload();
     });
+
+    navigator.serviceWorker.register(serviceWorkerUrl.href)
+      .then((registration) => {
+        registration.update();
+
+        registration.addEventListener("updatefound", () => {
+          const newWorker = registration.installing;
+          if (!newWorker) {
+            return;
+          }
+
+          newWorker.addEventListener("statechange", () => {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              newWorker.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
+
+        if (registration.waiting) {
+          registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+      })
+      .catch((error) => {
+        console.warn("Service worker registration failed.", error);
+      });
   });
 }

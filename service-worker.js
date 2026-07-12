@@ -1,12 +1,13 @@
-const CACHE_NAME = "study-scheduler-cache-v1";
+const CACHE_VERSION = "20260712-3";
+const CACHE_NAME = `study-scheduler-cache-${CACHE_VERSION}`;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css",
-  "./app.js",
-  "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./style.css?v=20260712-3",
+  "./app.js?v=20260712-3",
+  "./manifest.json?v=20260712-3",
+  "./icons/icon-192.png?v=20260712-3",
+  "./icons/icon-512.png?v=20260712-3"
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,11 +23,18 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((cacheNames) => Promise.all(
         cacheNames
+          .filter((cacheName) => cacheName.startsWith("study-scheduler-cache-"))
           .filter((cacheName) => cacheName !== CACHE_NAME)
           .map((cacheName) => caches.delete(cacheName))
       ))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -41,30 +49,34 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
+    event.respondWith(networkFirst(event.request, "./index.html"));
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const networkResponse = fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone()));
-          }
-          return response;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || networkResponse;
-    })
-  );
+  event.respondWith(networkFirst(event.request));
 });
+
+function networkFirst(request, fallbackUrl = null) {
+  return fetch(request, { cache: "no-store" })
+    .then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    })
+    .catch(() => {
+      return caches.match(request)
+        .then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+
+          if (fallbackUrl) {
+            return caches.match(fallbackUrl);
+          }
+
+          return undefined;
+        });
+    });
+}
