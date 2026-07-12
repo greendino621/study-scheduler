@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>&#45208;&#51032; &#44277;&#48512; &#49828;&#52992;&#51460;&#47084;</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div>
+      <p class="today-label" id="todayLabel">&#50724;&#45720;</p>
+      <h1>&#45208;&#51032; &#44277;&#48512; &#49828;&#52992;&#51460;&#47084;</h1>
+    </div>
+    <div class="progress-box" aria-label="&#50724;&#45720; &#44277;&#48512; &#51652;&#54665;&#47456;">
+      <div class="progress-text">
+        <span>&#50724;&#45720; &#50756;&#47308;</span>
+        <strong id="progressPercent">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <section class="study-panel" aria-labelledby="studyListTitle">
+      <div class="section-title-row">
+        <h2 id="studyListTitle">&#44277;&#48512;&#47785;&#47197;&#47532;&#49828;&#53944;</h2>
+      </div>
+
+      <form id="studyForm" class="add-form">
+        <label for="studyName">&#xC0C8; &#44277;&#48512; &#xC774;&#xB984;</label>
+        <div class="input-row">
+          <input id="studyName" type="text" maxlength="24" placeholder="&#xC608;: &#xACFC;&#xD559; &#xBB38;&#xC81C;&#xC9D1;">
+          <button type="submit">&#xCD94;&#xAC00;</button>
+        </div>
+      </form>
+
+      <ul id="studyList" class="study-list" aria-label="&#xB4DC;&#xB798;&#xADF8;&#xD560; &#xC218; &#xC788;&#xB294; &#44277;&#48512;&#47785;&#47197;"></ul>
+    </section>
+
+    <section class="calendar-panel" aria-labelledby="calendarTitle">
+      <div class="section-title-row calendar-title-row">
+        <div>
+          <h2 id="calendarTitle">2&#xC8FC; &#xC77C;&#xC815;&#xD45C;</h2>
+          <p>&#44277;&#48512;&#47785;&#47197;&#xC744; &#xB0A0;&#xC9DC; &#xCE78;&#xC73C;&#xB85C; &#xB04C;&#xC5B4;&#xB2E4; &#xB193;&#xC73C;&#xC138;&#xC694;.</p>
+        </div>
+        <button id="addScheduleButton" class="secondary-button" type="button">&#xC77C;&#xC815; &#xC9C1;&#xC811; &#xCD94;&#xAC00;</button>
+      </div>
+
+      <div id="calendarGrid" class="calendar-grid" aria-label="&#xC624;&#xB298;&#xC774; &#xD3EC;&#xD568;&#xB41C; &#xC8FC;&#xBD80;&#xD130; 2&#xC8FC; &#xC77C;&#xC815;&#xD45C;"></div>
+    </section>
+  </main>
+
+  <div id="scheduleActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+    <div class="action-card">
+      <h2 id="actionModalTitle">&#xC77C;&#xC815; &#xC120;&#xD0DD;</h2>
+      <p id="actionScheduleTitle"></p>
+      <div class="action-buttons">
+        <button id="actionEditButton" class="edit-button" type="button">&#xC218;&#xC815;</button>
+        <button id="actionDeleteButton" class="danger-button" type="button">&#xC0AD;&#xC81C;</button>
+        <button id="actionCloseButton" class="quiet-button" type="button">&#xB2EB;&#xAE30;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">&#xC77C;&#xC815; &#xCD94;&#xAC00;</h2>
+        <button id="closeModalButton" class="icon-button" type="button" aria-label="&#xB2EB;&#xAE30;">&times;</button>
+      </div>
+
+      <form id="scheduleForm" class="schedule-form">
+        <input id="scheduleId" type="hidden">
+
+        <label for="scheduleTitle">&#44277;&#48512; &#xC774;&#xB984;</label>
+        <input id="scheduleTitle" type="text" maxlength="30" required>
+
+        <label for="scheduleDate">&#xB0A0;&#xC9DC;</label>
+        <input id="scheduleDate" type="date" required>
+
+        <fieldset class="color-field">
+          <legend>&#xBC30;&#xACBD;&#xC0C9;</legend>
+          <label class="color-choice color-pink">
+            <input type="radio" name="scheduleColor" value="#ffd6e0" checked>
+            <span>&#xBD84;&#xD64D;</span>
+          </label>
+          <label class="color-choice color-yellow">
+            <input type="radio" name="scheduleColor" value="#fff2b8">
+            <span>&#xB178;&#xB791;</span>
+          </label>
+          <label class="color-choice color-green">
+            <input type="radio" name="scheduleColor" value="#d8f3dc">
+            <span>&#xCD08;&#xB85D;</span>
+          </label>
+          <label class="color-choice color-blue">
+            <input type="radio" name="scheduleColor" value="#d7ecff">
+            <span>&#xD30C;&#xB791;</span>
+          </label>
+          <label class="color-choice color-purple">
+            <input type="radio" name="scheduleColor" value="#eadcff">
+            <span>&#xBCF4;&#xB77C;</span>
+          </label>
+        </fieldset>
+
+        <label class="check-row">
+          <input id="scheduleRepeat" type="checkbox">
+          <span>&#xB9E4;&#xC8FC; &#xAC19;&#xC740; &#xC694;&#xC77C;&#xC5D0; &#xBC18;&#xBCF5;</span>
+        </label>
+
+        <div class="modal-actions">
+          <button id="deleteScheduleButton" class="danger-button" type="button">&#xC0AD;&#xC81C;</button>
+          <button class="primary-button" type="submit">&#xC800;&#xC7A5;</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
