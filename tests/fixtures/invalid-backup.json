@@ -1,0 +1,25 @@
+{
+  "app": "elementary-study-scheduler",
+  "backupVersion": 1,
+  "exportedAt": "2026-07-21T00:00:00.000Z",
+  "data": {
+    "version": 3,
+    "studies": ["손상된 백업"],
+    "schedules": [
+      {
+        "id": "broken-schedule",
+        "title": "잘못된 날짜",
+        "date": "2026-02-30",
+        "color": "#ffd6e0",
+        "repeatWeekly": false,
+        "weekday": 1,
+        "excludedDates": [],
+        "endDate": null
+      }
+    ],
+    "done": {}
+  },
+  "settings": {
+    "studyPanelWidth": 260
+  }
+}

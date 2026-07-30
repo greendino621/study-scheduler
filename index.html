@@ -9,29 +9,51 @@
   <meta name="apple-mobile-web-app-title" content="&#44277;&#48512; &#49828;&#52992;&#51460;&#47084;">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>&#45208;&#51032; &#44277;&#48512; &#49828;&#52992;&#51460;&#47084;</title>
-  <link rel="manifest" href="manifest.json?v=20260712-9">
-  <link rel="icon" href="icons/icon-192.png?v=20260712-9">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=20260712-9">
-  <link rel="stylesheet" href="style.css?v=20260712-9">
+  <link rel="manifest" href="manifest.json?v=20260721-20">
+  <link rel="icon" href="icons/icon-192.png?v=20260721-20">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=20260721-20">
+  <link rel="stylesheet" href="style.css?v=20260721-20">
 </head>
 <body>
   <header class="top-bar">
-    <div>
+    <div class="heading-area">
       <p class="today-label" id="todayLabel">&#50724;&#45720;</p>
-      <h1>&#45208;&#51032; &#44277;&#48512; &#49828;&#52992;&#51460;&#47084;</h1>
+      <div class="title-nav-row">
+        <h1>&#45208;&#51032; &#44277;&#48512; &#49828;&#52992;&#51460;&#47084;</h1>
+        <nav class="view-tabs" role="tablist" aria-label="&#49828;&#52992;&#51460;&#47084; &#54868;&#47732; &#49440;&#53469;">
+          <button id="currentViewButton" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="currentView" tabindex="0">&#54788;&#51116;</button>
+          <button id="historyViewButton" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="historyView" tabindex="-1">&#44284;&#44144;</button>
+        </nav>
+        <button id="dataManagerButton" class="data-manager-button" type="button">&#45936;&#51060;&#53552; &#44288;&#47532;</button>
+      </div>
     </div>
     <div class="progress-box" aria-label="&#50724;&#45720; &#44277;&#48512; &#51652;&#54665;&#47456;">
       <div class="progress-text">
         <span>&#50724;&#45720; &#50756;&#47308;</span>
         <strong id="progressPercent">0%</strong>
       </div>
-      <div class="progress-track">
+      <div id="progressTrack" class="progress-track" role="progressbar" aria-label="&#50724;&#45720; &#44277;&#48512; &#50756;&#47308;&#50984;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
   </header>
 
-  <main class="app-layout">
+  <section class="app-status-bar" aria-label="앱 연결과 설치 상태">
+    <div class="connection-status" aria-live="polite">
+      <strong id="networkStatusBadge" class="status-badge">온라인</strong>
+      <span id="networkStatusMessage">인터넷에 연결되어 있어요.</span>
+    </div>
+    <div class="install-status">
+      <span id="installStatusMessage" aria-live="polite">앱 설치 가능 여부를 확인하고 있어요.</span>
+      <button id="installAppButton" class="primary-button hidden" type="button">앱 설치</button>
+    </div>
+    <div id="updateNotice" class="update-notice hidden" role="status" aria-live="polite">
+      <span id="updateStatusMessage">새 버전이 준비되었어요.</span>
+      <button id="applyUpdateButton" class="primary-button" type="button">지금 업데이트</button>
+    </div>
+  </section>
+
+  <main id="currentView" class="app-layout" role="tabpanel" aria-labelledby="currentViewButton" tabindex="0">
     <section class="study-panel" aria-labelledby="studyListTitle">
       <div class="section-title-row">
         <h2 id="studyListTitle">&#44277;&#48512;&#47785;&#47197;&#47532;&#49828;&#53944;</h2>
@@ -48,22 +70,42 @@
       <ul id="studyList" class="study-list" aria-label="&#xB4DC;&#xB798;&#xADF8;&#xD560; &#xC218; &#xC788;&#xB294; &#44277;&#48512;&#47785;&#47197;"></ul>
     </section>
 
-    <div id="panelResizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="&#44277;&#48512;&#47785;&#47197; &#xB108;&#xBE44; &#xC870;&#xC808;" tabindex="0"></div>
+    <div id="panelResizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="&#44277;&#48512;&#47785;&#47197; &#xB108;&#xBE44; &#xC870;&#xC808;" aria-controls="studyList" aria-valuemin="180" aria-valuemax="430" aria-valuenow="240" aria-valuetext="240px" tabindex="0"></div>
 
     <section class="calendar-panel" aria-labelledby="calendarTitle">
       <div class="section-title-row calendar-title-row">
         <div>
           <h2 id="calendarTitle">2&#xC8FC; &#xC77C;&#xC815;&#xD45C;</h2>
-          <p>&#44277;&#48512;&#47785;&#47197;&#xC744; &#xB0A0;&#xC9DC; &#xCE78;&#xC73C;&#xB85C; &#xB04C;&#xC5B4;&#xB2E4; &#xB193;&#xC73C;&#xC138;&#xC694;.</p>
+          <p id="calendarRangeLabel" aria-live="polite"></p>
         </div>
-        <button id="addScheduleButton" class="secondary-button" type="button">&#xC77C;&#xC815; &#xC9C1;&#xC811; &#xCD94;&#xAC00;</button>
+        <div class="calendar-actions">
+          <div class="calendar-navigation" role="group" aria-label="&#45216;&#51676; &#51060;&#46041;">
+            <button id="previousWeekButton" class="quiet-button" type="button">&#51060;&#51204; &#51452;</button>
+            <button id="todayWeekButton" class="primary-button" type="button">&#50724;&#45720;</button>
+            <button id="nextWeekButton" class="quiet-button" type="button">&#45796;&#51020; &#51452;</button>
+          </div>
+          <button id="addScheduleButton" class="secondary-button" type="button">&#xC77C;&#xC815; &#xC9C1;&#xC811; &#xCD94;&#xAC00;</button>
+        </div>
       </div>
 
       <div id="calendarGrid" class="calendar-grid" aria-label="&#xC624;&#xB298;&#xC774; &#xD3EC;&#xD568;&#xB41C; &#xC8FC;&#xBD80;&#xD130; 2&#xC8FC; &#xC77C;&#xC815;&#xD45C;"></div>
     </section>
   </main>
 
-  <div id="scheduleActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+  <main id="historyView" class="history-view hidden" role="tabpanel" aria-labelledby="historyViewButton" tabindex="0" hidden>
+    <section class="history-panel">
+      <div class="section-title-row history-title-row">
+        <div>
+          <h2 id="historyTitle">&#51648;&#45212; 4&#51452; &#44277;&#48512; &#44592;&#47197;</h2>
+          <p>&#51060;&#48264; &#51452;&#47484; &#47560;&#51648;&#47561;&#51004;&#47196; 4&#51452;&#51032; &#50756;&#47308; &#44592;&#47197;&#51012; &#48372;&#50668;&#51480;&#50836;.</p>
+        </div>
+        <div id="historySummary" class="history-summary" aria-live="polite"></div>
+      </div>
+      <div id="historyCalendarGrid" class="calendar-grid history-calendar-grid" aria-label="&#51060;&#48264; &#51452;&#44032; &#47560;&#51648;&#47561;&#51064; &#44284;&#44144; 4&#51452; &#44277;&#48512; &#44592;&#47197;"></div>
+    </section>
+  </main>
+
+  <div id="scheduleActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle" tabindex="-1">
     <div class="action-card">
       <h2 id="actionModalTitle">&#xC77C;&#xC815; &#xC120;&#xD0DD;</h2>
       <p id="actionScheduleTitle"></p>
@@ -75,7 +117,21 @@
     </div>
   </div>
 
-  <div id="scheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="repeatScopeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="repeatScopeTitle" tabindex="-1">
+    <div class="scope-card">
+      <h2 id="repeatScopeTitle">&#48152;&#48373; &#51068;&#51221; &#48276;&#50948;</h2>
+      <p id="repeatScopeScheduleTitle" class="scope-schedule-title"></p>
+      <p id="repeatScopeDates" class="scope-dates"></p>
+      <p id="repeatScopeDescription" class="scope-description"></p>
+      <div class="scope-buttons">
+        <button id="scopeThisButton" class="edit-button" type="button">&#51060;&#48264; &#51068;&#51221;&#47564;</button>
+        <button id="scopeFutureButton" class="primary-button" type="button">&#51060; &#51068;&#51221;&#48512;&#53552; &#50526;&#51004;&#47196;</button>
+        <button id="scopeCancelButton" class="quiet-button" type="button">&#52712;&#49548;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="modalTitle">&#xC77C;&#xC815; &#xCD94;&#xAC00;</h2>
@@ -88,7 +144,7 @@
         <label for="scheduleTitle">&#44277;&#48512; &#xC774;&#xB984;</label>
         <input id="scheduleTitle" type="text" maxlength="30" required>
 
-        <label for="scheduleDate">&#xB0A0;&#xC9DC;</label>
+        <label id="scheduleDateLabel" for="scheduleDate">&#xB0A0;&#xC9DC;</label>
         <input id="scheduleDate" type="date" required>
 
         <fieldset class="color-field">
@@ -115,7 +171,7 @@
           </label>
         </fieldset>
 
-        <label class="check-row">
+        <label id="scheduleRepeatRow" class="check-row">
           <input id="scheduleRepeat" type="checkbox">
           <span>&#xB9E4;&#xC8FC; &#xAC19;&#xC740; &#xC694;&#xC77C;&#xC5D0; &#xBC18;&#xBCF5;</span>
         </label>
@@ -128,6 +184,27 @@
     </div>
   </div>
 
-  <script src="app.js?v=20260712-9"></script>
+  <div id="dataManagerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dataManagerTitle" tabindex="-1">
+    <div class="data-card">
+      <div class="modal-header">
+        <h2 id="dataManagerTitle">&#45936;&#51060;&#53552; &#44288;&#47532;</h2>
+        <button id="closeDataManagerButton" class="icon-button" type="button" aria-label="&#45803;&#44592;">&times;</button>
+      </div>
+      <p class="data-description">&#44277;&#48512;&#47785;&#47197;&#44284; &#51068;&#51221;, &#50756;&#47308; &#44592;&#47197;&#51012; &#54028;&#51068;&#47196; &#48372;&#44288;&#54616;&#44144;&#45208; &#48373;&#44396;&#54644;&#50836;.</p>
+      <div class="data-actions">
+        <button id="exportDataButton" class="primary-button" type="button">&#48177;&#50629; &#54028;&#51068; &#45236;&#48372;&#45236;&#44592;</button>
+        <button id="importDataButton" class="edit-button" type="button">&#48177;&#50629; &#54028;&#51068; &#44032;&#51256;&#50724;&#44592;</button>
+        <button id="resetDataButton" class="danger-button" type="button">&#47784;&#46304; &#45936;&#51060;&#53552; &#52488;&#44592;&#54868;</button>
+        <button id="cancelDataManagerButton" class="quiet-button" type="button">&#45803;&#44592;</button>
+      </div>
+      <p id="dataManagerStatus" class="data-status" aria-live="polite"></p>
+      <input id="importDataFile" class="visually-hidden" type="file" accept="application/json,.json" tabindex="-1">
+    </div>
+  </div>
+
+  <p id="panelResizeStatus" class="visually-hidden" aria-live="polite"></p>
+
+  <script src="data-store.js?v=20260721-20"></script>
+  <script src="app.js?v=20260721-20"></script>
 </body>
 </html>

@@ -1,22 +1,20 @@
-const CACHE_VERSION = "20260712-9";
+const CACHE_VERSION = "20260721-20";
 const CACHE_NAME = `study-scheduler-cache-${CACHE_VERSION}`;
 const APP_SHELL = [
-  "./",
   "./index.html",
-  "./style.css?v=20260712-9",
-  "./app.js?v=20260712-9",
-  "./manifest.json?v=20260712-9",
-  "./icons/icon-192.png",
-  "./icons/icon-192.png?v=20260712-9",
-  "./icons/icon-512.png",
-  "./icons/icon-512.png?v=20260712-9"
+  "./style.css?v=20260721-20",
+  "./data-store.js?v=20260721-20",
+  "./app.js?v=20260721-20",
+  "./manifest.json?v=20260721-20",
+  "./icons/icon-192.png?v=20260721-20",
+  "./icons/icon-512.png?v=20260721-20"
 ];
+const APP_SHELL_URLS = new Set(APP_SHELL.map((url) => new URL(url, self.location.href).href));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -36,6 +34,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") {
     self.skipWaiting();
+    return;
+  }
+
+  if (event.data?.type === "GET_VERSION") {
+    event.ports[0]?.postMessage({ version: CACHE_VERSION });
   }
 });
 
@@ -51,34 +54,49 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (event.request.mode === "navigate") {
-    event.respondWith(networkFirst(event.request, "./index.html"));
+    event.respondWith(openAppShell(event.request));
+    return;
+  }
+
+  if (APP_SHELL_URLS.has(requestUrl.href)) {
+    event.respondWith(cacheFirst(event.request));
     return;
   }
 
   event.respondWith(networkFirst(event.request));
 });
 
-function networkFirst(request, fallbackUrl = null) {
+function openAppShell(request) {
+  return caches.match("./index.html")
+    .then((cachedPage) => cachedPage || fetch(request, { cache: "no-store" }))
+    .catch(() => createOfflineResponse(request));
+}
+
+function cacheFirst(request) {
+  return caches.match(request)
+    .then((cachedResponse) => cachedResponse || fetch(request, { cache: "no-store" }))
+    .catch(() => createOfflineResponse(request));
+}
+
+function networkFirst(request) {
   return fetch(request, { cache: "no-store" })
-    .then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    })
-    .catch(() => {
-      return caches.match(request)
-        .then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
+    .catch(() => caches.match(request))
+    .then((response) => response || createOfflineResponse(request));
+}
 
-          if (fallbackUrl) {
-            return caches.match(fallbackUrl);
-          }
+function createOfflineResponse(request) {
+  const acceptsJson = request.headers.get("accept")?.includes("application/json");
+  const body = acceptsJson
+    ? JSON.stringify({ error: "오프라인이라 요청한 내용을 불러올 수 없습니다." })
+    : "오프라인이라 요청한 파일을 불러올 수 없습니다. 인터넷 연결 후 다시 시도해 주세요.";
 
-          return undefined;
-        });
-    });
+  return new Response(body, {
+    status: 503,
+    statusText: "Offline",
+    headers: {
+      "Content-Type": acceptsJson ? "application/json; charset=UTF-8" : "text/plain; charset=UTF-8",
+      "Cache-Control": "no-store",
+      "X-Study-Scheduler-Offline": "true"
+    }
+  });
 }
