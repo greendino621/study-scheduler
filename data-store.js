@@ -74,6 +74,26 @@
     };
   }
 
+  function sortSchedulesForDisplay(schedules, isCompleted) {
+    const getCompleted = typeof isCompleted === "function"
+      ? isCompleted
+      : () => false;
+
+    return schedules
+      .map((schedule, index) => ({ schedule, index }))
+      .sort((left, right) => {
+        const completionOrder = Number(getCompleted(left.schedule)) - Number(getCompleted(right.schedule));
+        if (completionOrder !== 0) {
+          return completionOrder;
+        }
+
+        const repeatOrder = Number(Boolean(right.schedule.repeatWeekly))
+          - Number(Boolean(left.schedule.repeatWeekly));
+        return repeatOrder || left.index - right.index;
+      })
+      .map(({ schedule }) => schedule);
+  }
+
   function validateStudies(value, defaultStudies = []) {
     const source = Array.isArray(value) ? value : defaultStudies;
     return source
@@ -386,6 +406,7 @@
     migrations,
     isValidDateKey,
     createDefaultState,
+    sortSchedulesForDisplay,
     validateStudies,
     validateSchedules,
     validateDone,

@@ -1,7 +1,7 @@
 const STORAGE_KEY = "elementary-study-scheduler-v1";
 const PANEL_WIDTH_KEY = "elementary-study-panel-width-v1";
 const CALENDAR_START_KEY = "elementary-study-calendar-start-v1";
-const APP_VERSION = "20260721-20";
+const APP_VERSION = "20260822-23";
 const textDecoder = document.createElement("textarea");
 let storageReadWarningShown = false;
 let storageWriteWarningShown = false;
@@ -695,7 +695,7 @@ function getSchedulesForDate(dateKey) {
   const target = parseDateKey(dateKey);
   const targetWeekday = target.getDay();
 
-  return state.schedules.filter((schedule) => {
+  const schedules = state.schedules.filter((schedule) => {
     if (isDone(schedule, dateKey)) {
       return true;
     }
@@ -711,6 +711,11 @@ function getSchedulesForDate(dateKey) {
 
     return schedule.date === dateKey;
   });
+
+  return StudySchedulerData.sortSchedulesForDisplay(
+    schedules,
+    (schedule) => isDone(schedule, dateKey)
+  );
 }
 
 function getDoneKey(schedule, dateKey) {
@@ -853,6 +858,7 @@ function renderCalendar() {
     const dateKey = toDateKey(date);
     const holidayName = getHolidayName(dateKey);
     const isHoliday = isHolidayDate(date, holidayName);
+    const schedules = getSchedulesForDate(dateKey);
     const dayCard = document.createElement("article");
     dayCard.className = `day-card${dateKey === todayKey ? " today" : ""}${isHoliday ? " holiday" : ""}`;
     dayCard.dataset.date = dateKey;
@@ -876,29 +882,12 @@ function renderCalendar() {
       }
     });
 
-    const header = document.createElement("div");
-    header.className = "day-header";
-
-    const dateText = document.createElement("span");
-    dateText.className = "date-text";
-    dateText.textContent = formatKoreanDate(date);
-
-    const weekdayText = document.createElement("span");
-    weekdayText.className = "weekday-text";
-    weekdayText.textContent = `${words.days[date.getDay()]}${words.weekday}${dateKey === todayKey ? ` ${words.weeklyDot}${words.today}` : ""}`;
-
-    header.append(dateText, weekdayText);
-    if (holidayName) {
-      const holidayText = document.createElement("span");
-      holidayText.className = "holiday-name";
-      holidayText.textContent = `${words.holidayStatus}${words.weeklyDot}${holidayName}`;
-      header.appendChild(holidayText);
-    }
+    const header = createDayHeader(date, dateKey, todayKey, holidayName, schedules);
 
     const list = document.createElement("div");
     list.className = "schedule-list";
 
-    getSchedulesForDate(dateKey).forEach((schedule) => {
+    schedules.forEach((schedule) => {
       list.appendChild(createScheduleCard(schedule, dateKey));
     });
 
@@ -923,24 +912,7 @@ function renderHistoryCalendar() {
     dayCard.dataset.date = dateKey;
     dayCard.setAttribute("aria-label", `${formatKoreanDate(date)} ${words.days[date.getDay()]}${words.weekday}${holidayName ? `, ${words.holidayStatus} ${holidayName}` : ""}`);
 
-    const header = document.createElement("div");
-    header.className = "day-header";
-
-    const dateText = document.createElement("span");
-    dateText.className = "date-text";
-    dateText.textContent = formatKoreanDate(date);
-
-    const weekdayText = document.createElement("span");
-    weekdayText.className = "weekday-text";
-    weekdayText.textContent = `${words.days[date.getDay()]}${words.weekday}${dateKey === todayKey ? ` ${words.weeklyDot}${words.today}` : ""}`;
-
-    header.append(dateText, weekdayText);
-    if (holidayName) {
-      const holidayText = document.createElement("span");
-      holidayText.className = "holiday-name";
-      holidayText.textContent = `${words.holidayStatus}${words.weeklyDot}${holidayName}`;
-      header.appendChild(holidayText);
-    }
+    const header = createDayHeader(date, dateKey, todayKey, holidayName, schedules);
 
     const list = document.createElement("div");
     list.className = "schedule-list";
@@ -958,6 +930,47 @@ function renderHistoryCalendar() {
   });
 
   historySummary.textContent = `${words.historySummary} ${totalThroughToday}${words.historyCount} ${completedThroughToday}${words.historyDoneCount}`;
+}
+
+function createDayHeader(date, dateKey, todayKey, holidayName, schedules) {
+  const header = document.createElement("div");
+  header.className = "day-header";
+
+  const headingRow = document.createElement("div");
+  headingRow.className = "day-heading-row";
+
+  const dateGroup = document.createElement("div");
+  dateGroup.className = "day-date-group";
+
+  const dateText = document.createElement("span");
+  dateText.className = "date-text";
+  dateText.textContent = formatKoreanDate(date);
+
+  const weekdayText = document.createElement("span");
+  weekdayText.className = "weekday-text";
+  weekdayText.textContent = `${words.days[date.getDay()]}${words.weekday}${dateKey === todayKey ? ` ${words.weeklyDot}${words.today}` : ""}`;
+
+  const completedCount = schedules.filter((schedule) => isDone(schedule, dateKey)).length;
+  const countText = document.createElement("span");
+  countText.className = "day-schedule-count";
+  countText.textContent = `${completedCount}/${schedules.length}`;
+  countText.setAttribute("aria-label", `완료한 공부 ${completedCount}개, 전체 공부 ${schedules.length}개`);
+  if (schedules.length > 0 && completedCount === schedules.length) {
+    countText.classList.add("all-completed");
+  }
+
+  dateGroup.append(dateText, weekdayText);
+  headingRow.append(dateGroup, countText);
+  header.appendChild(headingRow);
+
+  if (holidayName) {
+    const holidayText = document.createElement("span");
+    holidayText.className = "holiday-name";
+    holidayText.textContent = `${words.holidayStatus}${words.weeklyDot}${holidayName}`;
+    header.appendChild(holidayText);
+  }
+
+  return header;
 }
 
 function createHistoryScheduleCard(schedule, dateKey) {

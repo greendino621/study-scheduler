@@ -1,13 +1,13 @@
-const CACHE_VERSION = "20260721-20";
+const CACHE_VERSION = "20260822-23";
 const CACHE_NAME = `study-scheduler-cache-${CACHE_VERSION}`;
 const APP_SHELL = [
   "./index.html",
-  "./style.css?v=20260721-20",
-  "./data-store.js?v=20260721-20",
-  "./app.js?v=20260721-20",
-  "./manifest.json?v=20260721-20",
-  "./icons/icon-192.png?v=20260721-20",
-  "./icons/icon-512.png?v=20260721-20"
+  "./style.css?v=20260822-23",
+  "./data-store.js?v=20260822-23",
+  "./app.js?v=20260822-23",
+  "./manifest.json?v=20260822-23",
+  "./icons/icon-192.png?v=20260822-23",
+  "./icons/icon-512.png?v=20260822-23"
 ];
 const APP_SHELL_URLS = new Set(APP_SHELL.map((url) => new URL(url, self.location.href).href));
 

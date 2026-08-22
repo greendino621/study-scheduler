@@ -24,6 +24,38 @@ assert.equal(dataStore.isValidDateKey("2024-02-29"), true);
 assert.equal(dataStore.isValidDateKey("2025-02-29"), false);
 assert.equal(dataStore.isValidDateKey("2026-13-01"), false);
 
+const displaySchedules = [
+  { id: "done-once", repeatWeekly: false },
+  { id: "todo-once", repeatWeekly: false },
+  { id: "done-repeat", repeatWeekly: true },
+  { id: "todo-repeat-first", repeatWeekly: true },
+  { id: "todo-repeat-second", repeatWeekly: true }
+];
+const completedScheduleIds = new Set(["done-once", "done-repeat"]);
+const sortedDisplaySchedules = dataStore.sortSchedulesForDisplay(
+  displaySchedules,
+  (schedule) => completedScheduleIds.has(schedule.id)
+);
+assert.deepEqual(sortedDisplaySchedules.map((schedule) => schedule.id), [
+  "todo-repeat-first",
+  "todo-repeat-second",
+  "todo-once",
+  "done-repeat",
+  "done-once"
+]);
+assert.deepEqual(displaySchedules.map((schedule) => schedule.id), [
+  "done-once",
+  "todo-once",
+  "done-repeat",
+  "todo-repeat-first",
+  "todo-repeat-second"
+]);
+assert.equal(sortedDisplaySchedules[0], displaySchedules[3]);
+assert.deepEqual(
+  dataStore.sortSchedulesForDisplay(displaySchedules).map((schedule) => schedule.id),
+  ["done-repeat", "todo-repeat-first", "todo-repeat-second", "done-once", "todo-once"]
+);
+
 const legacyStorage = createStorage(JSON.stringify({
   studies: ["  Science  ", "", 12],
   schedules: [
@@ -219,4 +251,4 @@ assert.equal(parsedVersionTwoBackup.ok, true);
 assert.equal(parsedVersionTwoBackup.sourceVersion, 2);
 assert.equal(parsedVersionTwoBackup.state.version, 3);
 
-console.log("data-store tests: 40 assertions passed");
+console.log("data-store tests: 44 assertions passed");

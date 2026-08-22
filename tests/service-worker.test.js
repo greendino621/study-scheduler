@@ -23,7 +23,7 @@ const context = {
         cachedShell = items;
       }
     }),
-    keys: async () => ["study-scheduler-cache-old", "study-scheduler-cache-20260721-20"],
+    keys: async () => ["study-scheduler-cache-old", "study-scheduler-cache-20260822-23"],
     delete: async (name) => {
       deletedCaches.push(name);
       return true;
@@ -31,7 +31,7 @@ const context = {
     match: async () => undefined
   },
   self: {
-    location: { href: "https://example.com/study/service-worker.js?v=20260721-20", origin: "https://example.com" },
+    location: { href: "https://example.com/study/service-worker.js?v=20260822-23", origin: "https://example.com" },
     clients: { claim: async () => undefined },
     addEventListener: (type, handler) => {
       handlers[type] = handler;
@@ -57,7 +57,7 @@ async function dispatchWaitable(type, event = {}) {
   await dispatchWaitable("install");
   assert.equal(cachedShell.length, 7, "앱 셸은 필요한 파일 7개만 캐시해야 합니다.");
   assert.equal(new Set(cachedShell).size, cachedShell.length, "캐시 목록에 중복 경로가 없어야 합니다.");
-  assert.ok(cachedShell.slice(1).every((item) => item.includes("v=20260721-20")), "앱 파일 버전이 모두 같아야 합니다.");
+  assert.ok(cachedShell.slice(1).every((item) => item.includes("v=20260822-23")), "앱 파일 버전이 모두 같아야 합니다.");
 
   await dispatchWaitable("activate");
   assert.deepEqual(deletedCaches, ["study-scheduler-cache-old"], "현재 버전을 제외한 이전 캐시만 삭제해야 합니다.");
